@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="de" data-legibility="adaptive">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Winelands</title>
+  <link rel="stylesheet" href="sky/sky.css">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <p class="eyebrow" data-sky-text><span id="clock">–</span> · <span id="phase">–</span></p>
+      <h1 data-sky-text>Winelands</h1>
+      <p class="lead" data-sky-text>Der Hintergrund folgt dem echten Sonnenstand und dem aktuellen Wetter.</p>
+    </header>
+  </main>
+
+  <aside id="dev" class="dev" aria-label="Entwicklerpanel">
+    <button id="devToggle" class="dev-toggle" title="Panel ein/aus (Taste D)">⚙︎</button>
+    <div class="dev-body">
+      <div class="row">
+        <label><input type="checkbox" id="live" checked> Live</label>
+        <input type="date" id="date">
+        <button id="play" type="button">▶︎ Tag</button>
+      </div>
+      <div class="row">
+        <input type="range" id="time" min="0" max="1439" step="1">
+        <output id="timeOut">–</output>
+      </div>
+      <div class="row">
+        <label>Wetter
+          <select id="weather">
+            <option value="live">Live (Open-Meteo)</option>
+            <option value="klar">Klar</option>
+            <option value="heiter">Heiter</option>
+            <option value="bedeckt">Bedeckt</option>
+            <option value="regen">Regen</option>
+            <option value="schnee">Schnee</option>
+            <option value="nebel">Nebel</option>
+            <option value="gewitter">Gewitter</option>
+          </select>
+        </label>
+        <label>Renderer
+          <select id="renderer">
+            <option value="glow">B · Glow</option>
+            <option value="linear">A · Linear</option>
+            <option value="mesh">C · Mesh</option>
+          </select>
+        </label>
+        <label>Text
+          <select id="legibility">
+            <option value="adaptive">Adaptiv</option>
+            <option value="blend">mix-blend-mode</option>
+          </select>
+        </label>
+      </div>
+      <dl id="readout" class="readout"></dl>
+    </div>
+  </aside>
+
+  <script type="module" src="demo.js"></script>
+</body>
+</html>

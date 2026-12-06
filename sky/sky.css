@@ -1,0 +1,87 @@
+/* Himmelsverlauf – registrierte Custom Properties, damit Farb- und Positionswechsel
+   weich überblenden (CSS kann Gradients selbst nicht animieren, Variablen schon). */
+
+@property --sky-zenith  { syntax: '<color>'; inherits: true; initial-value: #04060d; }
+@property --sky-mid     { syntax: '<color>'; inherits: true; initial-value: #070b16; }
+@property --sky-horizon { syntax: '<color>'; inherits: true; initial-value: #0a0f1f; }
+@property --sky-glow    { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --sky-moon    { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --sky-fg      { syntax: '<color>'; inherits: true; initial-value: #fff; }
+@property --sky-fg-soft { syntax: '<color>'; inherits: true; initial-value: #ffffffb3; }
+@property --glass-bg    { syntax: '<color>'; inherits: true; initial-value: #0a0f1f59; }
+@property --glass-fg    { syntax: '<color>'; inherits: true; initial-value: #fff; }
+@property --glass-line  { syntax: '<color>'; inherits: true; initial-value: #ffffff26; }
+@property --sun-x  { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+@property --sun-y  { syntax: '<percentage>'; inherits: true; initial-value: 110%; }
+@property --moon-x { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+@property --moon-y { syntax: '<percentage>'; inherits: true; initial-value: 110%; }
+@property --glow-w { syntax: '<length>'; inherits: true; initial-value: 60vmax; }
+@property --glow-h { syntax: '<length>'; inherits: true; initial-value: 35vmax; }
+
+:root {
+  --sky-fade: 2.5s;
+  transition:
+    --sky-zenith var(--sky-fade), --sky-mid var(--sky-fade), --sky-horizon var(--sky-fade),
+    --sky-glow var(--sky-fade), --sky-moon var(--sky-fade),
+    --sky-fg var(--sky-fade), --sky-fg-soft var(--sky-fade),
+    --glass-bg var(--sky-fade), --glass-fg var(--sky-fade), --glass-line var(--sky-fade),
+    --sun-x var(--sky-fade), --sun-y var(--sky-fade), --moon-x var(--sky-fade), --moon-y var(--sky-fade),
+    --glow-w var(--sky-fade), --glow-h var(--sky-fade);
+}
+:root.sky-instant { --sky-fade: 0s; }
+
+/* Text direkt auf dem Verlauf: Farbe & Halo setzt sky.js je Element nach Position */
+[data-sky-text] {
+  color: var(--sky-text, var(--sky-fg));
+  text-shadow: 0 0 0.9em var(--sky-halo, transparent), 0 0 0.25em var(--sky-halo, transparent);
+  transition: color var(--sky-fade), text-shadow var(--sky-fade);
+}
+
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--sky-zenith);
+}
+
+/* Körnung gegen Banding in dunklen Verläufen */
+.sky::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ── Renderer A: linearer Himmel ───────────────────────────────────────── */
+.sky[data-renderer='linear'] {
+  background-image: linear-gradient(to bottom, var(--sky-zenith) 0%, var(--sky-mid) 55%, var(--sky-horizon) 100%);
+}
+
+/* ── Renderer B: Himmel + Licht am Sonnen-/Mondstand (Standard) ─────────── */
+.sky[data-renderer='glow'] {
+  background-image:
+    radial-gradient(var(--glow-w) var(--glow-h) at var(--sun-x) var(--sun-y),
+      var(--sky-glow) 0%,
+      color-mix(in oklch, var(--sky-glow) 45%, transparent) 35%,
+      transparent 100%),
+    radial-gradient(28vmax 28vmax at var(--moon-x) var(--moon-y),
+      var(--sky-moon) 0%,
+      color-mix(in oklch, var(--sky-moon) 30%, transparent) 40%,
+      transparent 100%),
+    linear-gradient(to bottom, var(--sky-zenith) 0%, var(--sky-mid) 55%, var(--sky-horizon) 100%);
+}
+
+/* ── Renderer C: Mesh / weiche Farbflecken ─────────────────────────────── */
+.sky[data-renderer='mesh'] {
+  background-image:
+    radial-gradient(var(--glow-w) var(--glow-h) at var(--sun-x) var(--sun-y), var(--sky-glow), transparent 70%),
+    radial-gradient(28vmax 28vmax at var(--moon-x) var(--moon-y), var(--sky-moon), transparent 70%),
+    radial-gradient(70vmax 55vmax at 12% 8%, var(--sky-zenith), transparent 70%),
+    radial-gradient(60vmax 50vmax at 88% 22%, color-mix(in oklch, var(--sky-zenith) 55%, var(--sky-mid)), transparent 70%),
+    radial-gradient(65vmax 45vmax at 25% 100%, var(--sky-horizon), transparent 70%),
+    radial-gradient(55vmax 40vmax at 90% 95%, color-mix(in oklch, var(--sky-horizon) 60%, var(--sky-glow)), transparent 70%),
+    linear-gradient(160deg, var(--sky-zenith), var(--sky-mid) 50%, var(--sky-horizon));
+}
